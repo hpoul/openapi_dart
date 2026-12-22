@@ -10,6 +10,7 @@ import 'package:logging/logging.dart';
 import 'package:open_api_forked/v3.dart';
 import 'package:openapi_base/openapi_base.dart';
 import 'package:openapi_code_builder/src/custom_allocator.dart';
+import 'package:openapi_code_builder/src/discriminated_unions.dart';
 import 'package:openapi_code_builder/src/nullable_unions.dart';
 import 'package:quiver/check.dart';
 import 'package:recase/recase.dart';
@@ -191,6 +192,14 @@ class OpenApiLibraryGenerator {
   );
   final _default = refer(
     'Default',
+    'package:freezed_annotation/freezed_annotation.dart',
+  );
+  final _freezedClass = refer(
+    'Freezed',
+    'package:freezed_annotation/freezed_annotation.dart',
+  );
+  final _freezedUnionValue = refer(
+    'FreezedUnionValue',
     'package:freezed_annotation/freezed_annotation.dart',
   );
   final _provider = refer('Provider', 'package:riverpod/riverpod.dart');
@@ -1430,15 +1439,152 @@ class OpenApiLibraryGenerator {
       final e = _createEnum(componentName, schemaObject.enumerated!);
       return e;
     }
-    final c = _createSchemaClass(
-      componentName,
-      schemaObject,
-      isBaseClass: isBaseClass,
-    );
+    final union = DiscriminatedUnion.of(componentName, schemaObject);
+    final c = union != null
+        ? _createUnionClass(componentName, schemaObject, union)
+        : _createSchemaClass(
+            componentName,
+            schemaObject,
+            isBaseClass: isBaseClass,
+          );
     lb.body.add(c);
 
     return reference;
   }
+
+  /// A freezed union for a `oneOf` with a `discriminator`: one
+  /// factory, and class, per member.
+  ///
+  /// The property itself is no field, freezed reads and writes it as the
+  /// `unionKey`.
+  Class _createUnionClass(
+    String className,
+    APISchemaObject obj,
+    DiscriminatedUnion union,
+  ) {
+    requireFreezed();
+    // freezed generates these for every union.
+    final usedNames = {'fromJson', 'toJson', 'copyWith'};
+    return Class((cb) {
+      cb
+        ..name = className
+        ..sealed = true
+        ..annotations.add(
+          _freezedClass([], {'unionKey': literalString(union.propertyName)}),
+        )
+        ..mixins.add(refer('_\$${className.pascalCase}'))
+        ..implements.add(_openApiContent)
+        ..docs.addDartDoc(obj.description)
+        ..constructors.add(
+          Constructor(
+            (cb) => cb
+              ..constant = true
+              ..name = '_',
+          ),
+        );
+      for (final MapEntry(key: value, value: member)
+          in union.variants.entries) {
+        final name = dartEnumValueName(value, usedNames);
+        final variantClassName = '$className${name.pascalCase}';
+        final properties = {...member.properties}..remove(union.propertyName);
+        final fields = _schemaFields(
+          variantClassName,
+          properties,
+          member.required,
+        );
+        cb.constructors.add(
+          Constructor(
+            (cb) => cb
+              ..factory = true
+              ..constant = true
+              ..name = name
+              ..docs.addDartDoc(member.description)
+              ..annotations.add(_freezedUnionValue([literalString(value)]))
+              ..redirect = refer(variantClassName)
+              ..optionalParameters.addAll(
+                fields.entries.map(
+                  (f) => Parameter(
+                    (pb) => pb
+                      ..name = f.value.name
+                      ..type = f.value.type
+                      ..annotations.addAll([
+                        ...f.value.annotations,
+                        ?(properties[f.key]?.defaultValue as Object?)
+                            ?.let((dynamic it) => literal(it))
+                            .let((e) => _default([e])),
+                      ])
+                      ..asRequired(this, member.required.contains(f.key))
+                      ..named = true,
+                  ),
+                ),
+              ),
+          ),
+        );
+      }
+      cb
+        ..constructors.add(
+          Constructor(
+            (cb) => cb
+              ..name = 'fromJson'
+              ..factory = true
+              ..requiredParameters.add(
+                Parameter(
+                  (pb) => pb
+                    ..name = 'jsonMap'
+                    ..type = refer('Map<String, dynamic>'),
+                ),
+              )
+              ..lambda = true
+              ..body = refer(
+                '_\$${className}FromJson',
+              ).call([refer('jsonMap')]).code,
+          ),
+        )
+        ..methods.add(
+          Method(
+            (mb) => mb
+              ..name = 'toString'
+              ..returns = _typeString
+              ..annotations.add(_override)
+              ..lambda = true
+              ..body = refer('toJson')([]).property('toString')([]).code,
+          ),
+        );
+    });
+  }
+
+  Map<String, Field> _schemaFields(
+    String className,
+    Map<String, APISchemaObject> properties,
+    List<String> required, {
+    Set<String> override = const {},
+  }) => properties.map(
+    (key, e) => MapEntry(
+      key,
+      Field((fb) {
+        final fieldType = _toDartType('$className${key.pascalCase}', e);
+        fb
+          ..addDartDoc(e.description)
+          ..annotations.add(
+            jsonKey([], {
+              'name': literalString(key),
+              if (!(e.isNullable ?? false)) ...{'includeIfNull': literalFalse},
+            }),
+          )
+          ..annotations.addAll(override.contains(key) ? [_override] : [])
+          ..name = key.camelCase
+          ..modifier = FieldModifier.final$
+          ..type = fieldType.asNullable(
+            !required.contains(key) && e.defaultValue == null,
+          );
+        if (fieldType == _apiUuid ||
+            (fieldType is TypeReference &&
+                fieldType.types.contains(_apiUuid))) {
+          fb.annotations.add(_apiUuidJsonConverter([]));
+        }
+      }),
+    ),
+  );
 
   Class _createSchemaClass(
     String className,
@@ -1502,34 +1648,11 @@ class OpenApiLibraryGenerator {
         ),
     };
 
-    final fields = properties.map(
-      (key, e) => MapEntry(
-        key,
-        Field((fb) {
-          final fieldType = _toDartType('$className${key.pascalCase}', e);
-          fb
-            ..addDartDoc(e.description)
-            ..annotations.add(
-              jsonKey([], {
-                'name': literalString(key),
-                if (!(e.isNullable ?? false)) ...{
-                  'includeIfNull': literalFalse,
-                },
-              }),
-            )
-            ..annotations.addAll(override.contains(key) ? [_override] : [])
-            ..name = key.camelCase
-            ..modifier = FieldModifier.final$
-            ..type = fieldType.asNullable(
-              !required.contains(key) && e.defaultValue == null,
-            );
-          if (fieldType == _apiUuid ||
-              (fieldType is TypeReference &&
-                  fieldType.types.contains(_apiUuid))) {
-            fb.annotations.add(_apiUuidJsonConverter([]));
-          }
-        }),
-      ),
+    final fields = _schemaFields(
+      className,
+      properties,
+      required,
+      override: override,
     );
     // ignore: avoid_function_literals_in_foreach_calls
     required.forEach((element) {

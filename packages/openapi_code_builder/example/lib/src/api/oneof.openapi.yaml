@@ -1,0 +1,112 @@
+openapi: 3.0.1
+info:
+  title: OneOf
+  description: '`oneOf` of objects with a `discriminator`.'
+  version: 1.0.0
+paths:
+  /pet/{petId}:
+    put:
+      operationId: UpdatePet
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Pet updated
+        '409':
+          description: The name is in use by another pet, or the pet is reserved.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/NameInUseError'
+                  - $ref: '#/components/schemas/PetReservedError'
+                discriminator:
+                  propertyName: code
+  /animal:
+    get:
+      operationId: GetAnimal
+      responses:
+        '200':
+          description: An animal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    PetReservation:
+      type: object
+      required: [reservedBy]
+      properties:
+        reservedBy:
+          type: string
+        until:
+          type: string
+          format: date-time
+    NameInUseError:
+      description: Another pet has the name already.
+      type: object
+      required: [code, arguments]
+      properties:
+        code:
+          type: string
+          enum: [name-in-use]
+        message:
+          type: string
+          nullable: true
+        arguments:
+          $ref: '#/components/schemas/Pet'
+    PetReservedError:
+      description: The pet is reserved.
+      type: object
+      required: [code, arguments]
+      properties:
+        code:
+          type: string
+          enum: [pet-reserved]
+        message:
+          type: string
+          nullable: true
+        arguments:
+          $ref: '#/components/schemas/PetReservation'
+    Animal:
+      description: >-
+        Members without an `enum` for the discriminator: the value is the key
+        in `mapping`, or else the schema name.
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: animalType
+        mapping:
+          cat: '#/components/schemas/Cat'
+    Cat:
+      type: object
+      required: [animalType]
+      properties:
+        animalType:
+          type: string
+        lives:
+          type: integer
+          default: 9
+    Dog:
+      type: object
+      required: [animalType, name]
+      properties:
+        animalType:
+          type: string
+        name:
+          type: string

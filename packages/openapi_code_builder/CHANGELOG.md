@@ -15,6 +15,14 @@
     `UnsupportedError`.
   * Path items from `components/pathItems` that a path `$ref`s generate;
     webhooks are ignored.
+* `oneOf` of object schemas with a `discriminator` generates as a freezed
+  union with one factory and class per member, instead of an empty class.
+  The discriminator property is the union key and no field of the members.
+  A member's value is its single string `enum` value for the property, or
+  for a `$ref` member its key in `mapping`, or else the schema name; an
+  inline member without such an `enum` throws. `oneOf` without a
+  `discriminator` and `anyOf` still generate as before. Example
+  `oneof.openapi.yaml`.
 * A path item that is a `$ref` now generates its operations (before, it
   generated none).
 * Example `openapi31.openapi.yaml` with a json round-trip test.
