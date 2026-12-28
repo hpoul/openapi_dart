@@ -1,21 +1,21 @@
-# Defines a default set of lint rules enforced for
-# projects at Google. For details and rationale,
-# see https://github.com/dart-lang/pedantic#enabled-lints.
 include: package:lints/recommended.yaml
 
 analyzer:
   errors:
-    # treat missing required parameters as a warning (not a hint)
-    missing_required_param: warning
-    # treat missing returns as a warning (not a hint)
-    missing_return: warning
-    # allow having TODOs in the code
     todo: ignore
   language:
     strict-casts: true
+    strict-inference: true
     strict-raw-types: true
 
 linter:
   rules:
-    unawaited_futures: true
+    always_declare_return_types: true
+    always_put_control_body_on_new_line: true
+    avoid_dynamic_calls: true
+    curly_braces_in_flow_control_structures: true
+    prefer_final_in_for_each: true
+    prefer_final_locals: true
+    prefer_single_quotes: true
     require_trailing_commas: true
+    unawaited_futures: true

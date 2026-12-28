@@ -495,7 +495,7 @@ void main() {
         generated,
         contains(
           _normalize(
-            '((v) => v == null ? null : DateTime.parse((v as String)))('
+            '((Object? v) => v == null ? null : DateTime.parse((v as String)))('
             ' await response.responseBodyJsonDynamic(), )',
           ),
         ),
@@ -538,7 +538,7 @@ void main() {
         contains(
           _normalize(
             'MapEntry( e.key,'
-            ' ((v) => v == null ? null : (v as int))(e.value), )',
+            ' ((Object? v) => v == null ? null : (v as int))(e.value), )',
           ),
         ),
       );
