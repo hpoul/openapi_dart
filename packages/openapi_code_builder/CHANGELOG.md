@@ -15,6 +15,15 @@
     `UnsupportedError`.
   * Path items from `components/pathItems` that a path `$ref`s generate;
     webhooks are ignored.
+* **Breaking for generated models** — a discriminated `oneOf` of plain
+  objects now generates a sealed Freezed union. Use its named factories
+  in place of the old empty constructor. Each string tag has its own
+  variant, including mapping aliases. Missing or unknown tags fail decoding.
+  Generation reports conflicting tags, single-member unions and unsupported
+  composition. Parents with additional property storage keep their map model.
+  See [supported schemas and migration examples](README.md#discriminated-oneof-models).
+* A required nullable field now accepts explicit JSON null while still
+  requiring the key. Inline property types avoid names reserved by components.
 * A path item that is a `$ref` now generates its operations (before, it
   generated none).
 * Example `openapi31.openapi.yaml` with a json round-trip test.
