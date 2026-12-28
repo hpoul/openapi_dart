@@ -45,17 +45,18 @@ sealed class Item with _$Item implements OpenApiContent {
 class Bag implements OpenApiContent {
   Bag({this.label});
 
-  factory Bag.fromJson(Map<String, dynamic> jsonMap) => _$BagFromJson(jsonMap)
-    .._additionalProperties.addEntries(
-      jsonMap.entries
-          .where((e) => !const <String>{'label'}.contains(e.key))
-          .map(
-            (e) => MapEntry(
-              e.key,
-              ((v) => v == null ? null : (v as int))(e.value),
-            ),
-          ),
-    );
+  factory Bag.fromJson(Map<String, dynamic> jsonMap) =>
+      _$BagFromJson(jsonMap)
+        .._additionalProperties.addEntries(
+          jsonMap.entries
+              .where((e) => !const <String>{'label'}.contains(e.key))
+              .map(
+                (e) => MapEntry(
+                  e.key,
+                  ((Object? v) => v == null ? null : (v as int))(e.value),
+                ),
+              ),
+        );
 
   @JsonKey(name: 'label', includeIfNull: false)
   final String? label;
@@ -1189,7 +1190,7 @@ class _JsonValuesApiClientImpl extends OpenApiClientBase
     return await sendRequest(request, {
       '200': (OpenApiClientResponse response) async =>
           GetMaybeResponse200.response200(
-            ((v) => v == null ? null : DateTime.parse((v as String)))(
+            ((Object? v) => v == null ? null : DateTime.parse((v as String)))(
               await response.responseBodyJsonDynamic(),
             ),
           ),
