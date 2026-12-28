@@ -83,6 +83,40 @@ components:
 
 ```
 
+## Discriminated `oneOf` models
+
+The [oneOf example](example/lib/src/api/oneof.openapi.yaml) has two different
+JSON bodies for HTTP 409. Both have a `code` field. The generated Freezed
+union uses that value to select a variant and decode its typed `arguments`.
+Use an exhaustive switch to handle the two cases.
+
+```dart
+String describeConflict(UpdatePetResponseBody409 body) => switch (body) {
+  UpdatePetResponseBody409NameInUse(:final arguments) => arguments.name,
+  UpdatePetResponseBody409PetReserved(:final arguments) => arguments.reservedBy,
+};
+```
+
+Declare at least two plain object schemas in `oneOf` and set
+`discriminator.propertyName` to a string field. Freezed writes that field
+automatically. Unknown, missing and null tags fail decoding.
+
+- An explicit mapping can target a component name or a local
+  `#/components/schemas/...` reference. Each alias gets a factory so
+  decoding and encoding preserve the original tag.
+- Without a mapping, a member's string `const` (OpenAPI 3.1) or single-value
+  string `enum` supplies the tag. Otherwise a referenced member uses its
+  case-sensitive component name. An inline member needs a fixed tag.
+- The generated variant and the referenced component are separate Dart types.
+  If a variant name is taken, the generator appends a numeric suffix starting
+  at 2. See the [round-trip tests](example/test/oneof_test.dart).
+
+The parent may declare the discriminator itself. Generation rejects other
+shared fields, composed members, members with extra property storage, and
+using a union as an `allOf` base. A parent with `additionalProperties: true`
+or a schema for additional properties keeps its existing map representation.
+`oneOf` without a discriminator and general `anyOf` do not generate unions.
+
 # Implement Server
 
 ```dart

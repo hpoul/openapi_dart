@@ -1066,7 +1066,11 @@ Animal _$AnimalFromJson(
 ) {
         switch (json['animalType']) {
                   case 'cat':
-          return AnimalCat.fromJson(
+          return AnimalCat2.fromJson(
+            json
+          );
+                case 'kitten':
+          return AnimalKitten.fromJson(
             json
           );
                 case 'Dog':
@@ -1127,11 +1131,12 @@ extension AnimalPatterns on Animal {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AnimalCat value)?  cat,TResult Function( AnimalDog value)?  dog,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AnimalCat2 value)?  cat,TResult Function( AnimalKitten value)?  kitten,TResult Function( AnimalDog value)?  dog,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case AnimalCat() when cat != null:
-return cat(_that);case AnimalDog() when dog != null:
+case AnimalCat2() when cat != null:
+return cat(_that);case AnimalKitten() when kitten != null:
+return kitten(_that);case AnimalDog() when dog != null:
 return dog(_that);case _:
   return orElse();
 
@@ -1150,11 +1155,12 @@ return dog(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AnimalCat value)  cat,required TResult Function( AnimalDog value)  dog,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AnimalCat2 value)  cat,required TResult Function( AnimalKitten value)  kitten,required TResult Function( AnimalDog value)  dog,}){
 final _that = this;
 switch (_that) {
-case AnimalCat():
-return cat(_that);case AnimalDog():
+case AnimalCat2():
+return cat(_that);case AnimalKitten():
+return kitten(_that);case AnimalDog():
 return dog(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -1169,11 +1175,12 @@ return dog(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AnimalCat value)?  cat,TResult? Function( AnimalDog value)?  dog,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AnimalCat2 value)?  cat,TResult? Function( AnimalKitten value)?  kitten,TResult? Function( AnimalDog value)?  dog,}){
 final _that = this;
 switch (_that) {
-case AnimalCat() when cat != null:
-return cat(_that);case AnimalDog() when dog != null:
+case AnimalCat2() when cat != null:
+return cat(_that);case AnimalKitten() when kitten != null:
+return kitten(_that);case AnimalDog() when dog != null:
 return dog(_that);case _:
   return null;
 
@@ -1191,10 +1198,11 @@ return dog(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)?  cat,TResult Function(@JsonKey(name: 'name', includeIfNull: false)  String name)?  dog,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)?  cat,TResult Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)?  kitten,TResult Function(@JsonKey(name: 'name', includeIfNull: false)  String name)?  dog,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case AnimalCat() when cat != null:
-return cat(_that.lives);case AnimalDog() when dog != null:
+case AnimalCat2() when cat != null:
+return cat(_that.lives);case AnimalKitten() when kitten != null:
+return kitten(_that.lives);case AnimalDog() when dog != null:
 return dog(_that.name);case _:
   return orElse();
 
@@ -1213,10 +1221,11 @@ return dog(_that.name);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)  cat,required TResult Function(@JsonKey(name: 'name', includeIfNull: false)  String name)  dog,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)  cat,required TResult Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)  kitten,required TResult Function(@JsonKey(name: 'name', includeIfNull: false)  String name)  dog,}) {final _that = this;
 switch (_that) {
-case AnimalCat():
-return cat(_that.lives);case AnimalDog():
+case AnimalCat2():
+return cat(_that.lives);case AnimalKitten():
+return kitten(_that.lives);case AnimalDog():
 return dog(_that.name);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -1231,10 +1240,11 @@ return dog(_that.name);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)?  cat,TResult? Function(@JsonKey(name: 'name', includeIfNull: false)  String name)?  dog,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)?  cat,TResult? Function(@JsonKey(name: 'lives', includeIfNull: false)  int lives)?  kitten,TResult? Function(@JsonKey(name: 'name', includeIfNull: false)  String name)?  dog,}) {final _that = this;
 switch (_that) {
-case AnimalCat() when cat != null:
-return cat(_that.lives);case AnimalDog() when dog != null:
+case AnimalCat2() when cat != null:
+return cat(_that.lives);case AnimalKitten() when kitten != null:
+return kitten(_that.lives);case AnimalDog() when dog != null:
 return dog(_that.name);case _:
   return null;
 
@@ -1246,9 +1256,9 @@ return dog(_that.name);case _:
 /// @nodoc
 @JsonSerializable()
 
-class AnimalCat extends Animal {
-  const AnimalCat({@JsonKey(name: 'lives', includeIfNull: false) this.lives = 9, final  String? $type}): $type = $type ?? 'cat',super._();
-  factory AnimalCat.fromJson(Map<String, dynamic> json) => _$AnimalCatFromJson(json);
+class AnimalCat2 extends Animal {
+  const AnimalCat2({@JsonKey(name: 'lives', includeIfNull: false) this.lives = 9, final  String? $type}): $type = $type ?? 'cat',super._();
+  factory AnimalCat2.fromJson(Map<String, dynamic> json) => _$AnimalCat2FromJson(json);
 
 @JsonKey(name: 'lives', includeIfNull: false) final  int lives;
 
@@ -1260,16 +1270,16 @@ final String $type;
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$AnimalCatCopyWith<AnimalCat> get copyWith => _$AnimalCatCopyWithImpl<AnimalCat>(this, _$identity);
+$AnimalCat2CopyWith<AnimalCat2> get copyWith => _$AnimalCat2CopyWithImpl<AnimalCat2>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$AnimalCatToJson(this, );
+  return _$AnimalCat2ToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnimalCat&&(identical(other.lives, lives) || other.lives == lives));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnimalCat2&&(identical(other.lives, lives) || other.lives == lives));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1281,8 +1291,8 @@ int get hashCode => Object.hash(runtimeType,lives);
 }
 
 /// @nodoc
-abstract mixin class $AnimalCatCopyWith<$Res> implements $AnimalCopyWith<$Res> {
-  factory $AnimalCatCopyWith(AnimalCat value, $Res Function(AnimalCat) _then) = _$AnimalCatCopyWithImpl;
+abstract mixin class $AnimalCat2CopyWith<$Res> implements $AnimalCopyWith<$Res> {
+  factory $AnimalCat2CopyWith(AnimalCat2 value, $Res Function(AnimalCat2) _then) = _$AnimalCat2CopyWithImpl;
 @useResult
 $Res call({
 @JsonKey(name: 'lives', includeIfNull: false) int lives
@@ -1293,17 +1303,86 @@ $Res call({
 
 }
 /// @nodoc
-class _$AnimalCatCopyWithImpl<$Res>
-    implements $AnimalCatCopyWith<$Res> {
-  _$AnimalCatCopyWithImpl(this._self, this._then);
+class _$AnimalCat2CopyWithImpl<$Res>
+    implements $AnimalCat2CopyWith<$Res> {
+  _$AnimalCat2CopyWithImpl(this._self, this._then);
 
-  final AnimalCat _self;
-  final $Res Function(AnimalCat) _then;
+  final AnimalCat2 _self;
+  final $Res Function(AnimalCat2) _then;
 
 /// Create a copy of Animal
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? lives = null,}) {
-  return _then(AnimalCat(
+  return _then(AnimalCat2(
+lives: null == lives ? _self.lives : lives // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class AnimalKitten extends Animal {
+  const AnimalKitten({@JsonKey(name: 'lives', includeIfNull: false) this.lives = 9, final  String? $type}): $type = $type ?? 'kitten',super._();
+  factory AnimalKitten.fromJson(Map<String, dynamic> json) => _$AnimalKittenFromJson(json);
+
+@JsonKey(name: 'lives', includeIfNull: false) final  int lives;
+
+@JsonKey(name: 'animalType')
+final String $type;
+
+
+/// Create a copy of Animal
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AnimalKittenCopyWith<AnimalKitten> get copyWith => _$AnimalKittenCopyWithImpl<AnimalKitten>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AnimalKittenToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnimalKitten&&(identical(other.lives, lives) || other.lives == lives));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,lives);
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $AnimalKittenCopyWith<$Res> implements $AnimalCopyWith<$Res> {
+  factory $AnimalKittenCopyWith(AnimalKitten value, $Res Function(AnimalKitten) _then) = _$AnimalKittenCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'lives', includeIfNull: false) int lives
+});
+
+
+
+
+}
+/// @nodoc
+class _$AnimalKittenCopyWithImpl<$Res>
+    implements $AnimalKittenCopyWith<$Res> {
+  _$AnimalKittenCopyWithImpl(this._self, this._then);
+
+  final AnimalKitten _self;
+  final $Res Function(AnimalKitten) _then;
+
+/// Create a copy of Animal
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? lives = null,}) {
+  return _then(AnimalKitten(
 lives: null == lives ? _self.lives : lives // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -1383,22 +1462,22 @@ as String,
 
 
 /// @nodoc
-mixin _$Cat {
+mixin _$AnimalCat {
 
-@JsonKey(name: 'animalType', includeIfNull: false) String get animalType;@JsonKey(name: 'lives', includeIfNull: false) int get lives;
-/// Create a copy of Cat
+@JsonKey(name: 'animalType', includeIfNull: false) AnimalCatAnimalType get animalType;@JsonKey(name: 'lives', includeIfNull: false) int get lives;
+/// Create a copy of AnimalCat
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$CatCopyWith<Cat> get copyWith => _$CatCopyWithImpl<Cat>(this as Cat, _$identity);
+$AnimalCatCopyWith<AnimalCat> get copyWith => _$AnimalCatCopyWithImpl<AnimalCat>(this as AnimalCat, _$identity);
 
-  /// Serializes this Cat to a JSON map.
+  /// Serializes this AnimalCat to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Cat&&(identical(other.animalType, animalType) || other.animalType == animalType)&&(identical(other.lives, lives) || other.lives == lives));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnimalCat&&(identical(other.animalType, animalType) || other.animalType == animalType)&&(identical(other.lives, lives) || other.lives == lives));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1410,11 +1489,11 @@ int get hashCode => Object.hash(runtimeType,animalType,lives);
 }
 
 /// @nodoc
-abstract mixin class $CatCopyWith<$Res>  {
-  factory $CatCopyWith(Cat value, $Res Function(Cat) _then) = _$CatCopyWithImpl;
+abstract mixin class $AnimalCatCopyWith<$Res>  {
+  factory $AnimalCatCopyWith(AnimalCat value, $Res Function(AnimalCat) _then) = _$AnimalCatCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'animalType', includeIfNull: false) String animalType,@JsonKey(name: 'lives', includeIfNull: false) int lives
+@JsonKey(name: 'animalType', includeIfNull: false) AnimalCatAnimalType animalType,@JsonKey(name: 'lives', includeIfNull: false) int lives
 });
 
 
@@ -1422,19 +1501,19 @@ $Res call({
 
 }
 /// @nodoc
-class _$CatCopyWithImpl<$Res>
-    implements $CatCopyWith<$Res> {
-  _$CatCopyWithImpl(this._self, this._then);
+class _$AnimalCatCopyWithImpl<$Res>
+    implements $AnimalCatCopyWith<$Res> {
+  _$AnimalCatCopyWithImpl(this._self, this._then);
 
-  final Cat _self;
-  final $Res Function(Cat) _then;
+  final AnimalCat _self;
+  final $Res Function(AnimalCat) _then;
 
-/// Create a copy of Cat
+/// Create a copy of AnimalCat
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? animalType = null,Object? lives = null,}) {
   return _then(_self.copyWith(
 animalType: null == animalType ? _self.animalType : animalType // ignore: cast_nullable_to_non_nullable
-as String,lives: null == lives ? _self.lives : lives // ignore: cast_nullable_to_non_nullable
+as AnimalCatAnimalType,lives: null == lives ? _self.lives : lives // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -1442,8 +1521,8 @@ as int,
 }
 
 
-/// Adds pattern-matching-related methods to [Cat].
-extension CatPatterns on Cat {
+/// Adds pattern-matching-related methods to [AnimalCat].
+extension AnimalCatPatterns on AnimalCat {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -1456,10 +1535,10 @@ extension CatPatterns on Cat {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Cat value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AnimalCat value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Cat() when $default != null:
+case _AnimalCat() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -1478,10 +1557,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Cat value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AnimalCat value)  $default,){
 final _that = this;
 switch (_that) {
-case _Cat():
+case _AnimalCat():
 return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -1496,10 +1575,10 @@ return $default(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Cat value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AnimalCat value)?  $default,){
 final _that = this;
 switch (_that) {
-case _Cat() when $default != null:
+case _AnimalCat() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -1517,9 +1596,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'animalType', includeIfNull: false)  String animalType, @JsonKey(name: 'lives', includeIfNull: false)  int lives)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'animalType', includeIfNull: false)  AnimalCatAnimalType animalType, @JsonKey(name: 'lives', includeIfNull: false)  int lives)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Cat() when $default != null:
+case _AnimalCat() when $default != null:
 return $default(_that.animalType,_that.lives);case _:
   return orElse();
 
@@ -1538,9 +1617,9 @@ return $default(_that.animalType,_that.lives);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'animalType', includeIfNull: false)  String animalType, @JsonKey(name: 'lives', includeIfNull: false)  int lives)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'animalType', includeIfNull: false)  AnimalCatAnimalType animalType, @JsonKey(name: 'lives', includeIfNull: false)  int lives)  $default,) {final _that = this;
 switch (_that) {
-case _Cat():
+case _AnimalCat():
 return $default(_that.animalType,_that.lives);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -1555,9 +1634,9 @@ return $default(_that.animalType,_that.lives);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'animalType', includeIfNull: false)  String animalType, @JsonKey(name: 'lives', includeIfNull: false)  int lives)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'animalType', includeIfNull: false)  AnimalCatAnimalType animalType, @JsonKey(name: 'lives', includeIfNull: false)  int lives)?  $default,) {final _that = this;
 switch (_that) {
-case _Cat() when $default != null:
+case _AnimalCat() when $default != null:
 return $default(_that.animalType,_that.lives);case _:
   return null;
 
@@ -1569,27 +1648,27 @@ return $default(_that.animalType,_that.lives);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _Cat extends Cat {
-  const _Cat({@JsonKey(name: 'animalType', includeIfNull: false) required this.animalType, @JsonKey(name: 'lives', includeIfNull: false) this.lives = 9}): super._();
-  factory _Cat.fromJson(Map<String, dynamic> json) => _$CatFromJson(json);
+class _AnimalCat extends AnimalCat {
+  const _AnimalCat({@JsonKey(name: 'animalType', includeIfNull: false) required this.animalType, @JsonKey(name: 'lives', includeIfNull: false) this.lives = 9}): super._();
+  factory _AnimalCat.fromJson(Map<String, dynamic> json) => _$AnimalCatFromJson(json);
 
-@override@JsonKey(name: 'animalType', includeIfNull: false) final  String animalType;
+@override@JsonKey(name: 'animalType', includeIfNull: false) final  AnimalCatAnimalType animalType;
 @override@JsonKey(name: 'lives', includeIfNull: false) final  int lives;
 
-/// Create a copy of Cat
+/// Create a copy of AnimalCat
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$CatCopyWith<_Cat> get copyWith => __$CatCopyWithImpl<_Cat>(this, _$identity);
+_$AnimalCatCopyWith<_AnimalCat> get copyWith => __$AnimalCatCopyWithImpl<_AnimalCat>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$CatToJson(this, );
+  return _$AnimalCatToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Cat&&(identical(other.animalType, animalType) || other.animalType == animalType)&&(identical(other.lives, lives) || other.lives == lives));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnimalCat&&(identical(other.animalType, animalType) || other.animalType == animalType)&&(identical(other.lives, lives) || other.lives == lives));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1601,11 +1680,11 @@ int get hashCode => Object.hash(runtimeType,animalType,lives);
 }
 
 /// @nodoc
-abstract mixin class _$CatCopyWith<$Res> implements $CatCopyWith<$Res> {
-  factory _$CatCopyWith(_Cat value, $Res Function(_Cat) _then) = __$CatCopyWithImpl;
+abstract mixin class _$AnimalCatCopyWith<$Res> implements $AnimalCatCopyWith<$Res> {
+  factory _$AnimalCatCopyWith(_AnimalCat value, $Res Function(_AnimalCat) _then) = __$AnimalCatCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'animalType', includeIfNull: false) String animalType,@JsonKey(name: 'lives', includeIfNull: false) int lives
+@JsonKey(name: 'animalType', includeIfNull: false) AnimalCatAnimalType animalType,@JsonKey(name: 'lives', includeIfNull: false) int lives
 });
 
 
@@ -1613,19 +1692,19 @@ $Res call({
 
 }
 /// @nodoc
-class __$CatCopyWithImpl<$Res>
-    implements _$CatCopyWith<$Res> {
-  __$CatCopyWithImpl(this._self, this._then);
+class __$AnimalCatCopyWithImpl<$Res>
+    implements _$AnimalCatCopyWith<$Res> {
+  __$AnimalCatCopyWithImpl(this._self, this._then);
 
-  final _Cat _self;
-  final $Res Function(_Cat) _then;
+  final _AnimalCat _self;
+  final $Res Function(_AnimalCat) _then;
 
-/// Create a copy of Cat
+/// Create a copy of AnimalCat
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? animalType = null,Object? lives = null,}) {
-  return _then(_Cat(
+  return _then(_AnimalCat(
 animalType: null == animalType ? _self.animalType : animalType // ignore: cast_nullable_to_non_nullable
-as String,lives: null == lives ? _self.lives : lives // ignore: cast_nullable_to_non_nullable
+as AnimalCatAnimalType,lives: null == lives ? _self.lives : lives // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

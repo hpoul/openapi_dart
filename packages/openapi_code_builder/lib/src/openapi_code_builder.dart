@@ -220,6 +220,7 @@ class OpenApiLibraryGenerator {
 
   final createdSchema = <APISchemaObject, Reference>{};
   final createdEnums = <String, Reference>{};
+  final _unionNames = <String>{};
   final securitySchemes = <String, Expression>{};
 
   final lb = LibraryBuilder();
@@ -1171,8 +1172,50 @@ class OpenApiLibraryGenerator {
     );
     lb.body.add(securitySchemesClass.build());
 
-    //       api.paths.map((key, value) => MapEntry(key, refer('ApiPathConfig').newInstance([value.])))
+    _resolveUnionRedirects();
     return lb.build();
+  }
+
+  /// A redirect names a class Freezed will generate. Reserve the complete
+  /// library first, including components declared later and operation types.
+  void _resolveUnionRedirects() {
+    if (_unionNames.isEmpty) {
+      return;
+    }
+    final taken = <String>{};
+    final unions = <String, int>{};
+    for (final (index, declaration) in lb.body.build().indexed) {
+      switch (declaration) {
+        case Class(:final name):
+          taken.add(name);
+          if (_unionNames.contains(name)) {
+            unions[name] = index;
+          }
+        case Enum(:final name):
+          taken.add(name);
+        case Extension(name: final name?):
+          taken.add(name);
+      }
+    }
+    // Resolve conflicts between unions independently of declaration order.
+    final names = unions.keys.toList()..sort();
+    for (final name in names) {
+      final index = unions[name]!;
+      final union = lb.body[index] as Class;
+      lb.body[index] = union.rebuild((cb) {
+        cb.constructors.map((constructor) {
+          final base = constructor.redirect?.symbol;
+          if (base == null || taken.add(base)) {
+            return constructor;
+          }
+          var suffix = 2;
+          while (!taken.add('$base$suffix')) {
+            suffix++;
+          }
+          return constructor.rebuild((c) => c.redirect = refer('$base$suffix'));
+        });
+      });
+    }
   }
 
   Expression _readFromRequest(APIParameterLocation location, String name) {
@@ -1417,6 +1460,15 @@ class OpenApiLibraryGenerator {
     final componentName =
         _componentNameFromReferenceUri(uri) ?? _classNameForComponent(key);
 
+    // Check before the cache lookup too. A component can be declared before
+    // another schema tries to implement it via allOf.
+    if (isBaseClass &&
+        DiscriminatedUnion.of(componentName, schemaObject) != null) {
+      throw UnsupportedError(
+        '$componentName: cannot use a Freezed union as an allOf base.',
+      );
+    }
+
     if (createdSchema[schemaObject] case final ref?) {
       _logger.finest('Found already created for this schema reference.');
       return ref;
@@ -1452,17 +1504,15 @@ class OpenApiLibraryGenerator {
     return reference;
   }
 
-  /// A freezed union for a `oneOf` with a `discriminator`: one
-  /// factory, and class, per member.
-  ///
-  /// The property itself is no field, freezed reads and writes it as the
-  /// `unionKey`.
+  /// A Freezed factory per wire value. The discriminator is stored as the
+  /// union key, so each factory takes only the remaining properties.
   Class _createUnionClass(
     String className,
     APISchemaObject obj,
     DiscriminatedUnion union,
   ) {
     requireFreezed();
+    _unionNames.add(className);
     // freezed generates these for every union.
     final usedNames = {'fromJson', 'toJson', 'copyWith'};
     return Class((cb) {

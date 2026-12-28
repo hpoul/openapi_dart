@@ -84,21 +84,28 @@ components:
           $ref: '#/components/schemas/PetReservation'
     Animal:
       description: >-
-        Members without an `enum` for the discriminator: the value is the key
-        in `mapping`, or else the schema name.
-      oneOf:
-        - $ref: '#/components/schemas/Cat'
-        - $ref: '#/components/schemas/Dog'
-      discriminator:
-        propertyName: animalType
-        mapping:
-          cat: '#/components/schemas/Cat'
-    Cat:
+        Both cat and kitten map to AnimalCat. Dog uses the schema name.
       type: object
       required: [animalType]
       properties:
         animalType:
           type: string
+      oneOf:
+        - $ref: '#/components/schemas/AnimalCat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: animalType
+        mapping:
+          cat: '#/components/schemas/AnimalCat'
+          kitten: AnimalCat
+    # This component occupies the natural name of the cat variant.
+    AnimalCat:
+      type: object
+      required: [animalType]
+      properties:
+        animalType:
+          type: string
+          enum: [cat, kitten]
         lives:
           type: integer
           default: 9
@@ -108,5 +115,17 @@ components:
       properties:
         animalType:
           type: string
+          pattern: '^Dog$'
         name:
           type: string
+    OpenAnimal:
+      type: object
+      additionalProperties: true
+      oneOf:
+        - $ref: '#/components/schemas/AnimalCat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: animalType
+        mapping:
+          cat: AnimalCat
+          kitten: AnimalCat

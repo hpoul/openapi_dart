@@ -15,9 +15,7 @@ import 'package:open_api_forked/v3.dart';
 ///     pet-reserved: '#/components/schemas/PetReserved'
 /// ```
 ///
-/// A member's value of the property is its single string `enum` value, or
-/// for a `$ref` member without one, its key in `mapping`, or else the name
-/// of the referenced schema.
+/// Each wire value gets a factory so aliases survive a JSON round trip.
 final class DiscriminatedUnion {
   DiscriminatedUnion._(this.propertyName, this.variants);
 
@@ -26,46 +24,88 @@ final class DiscriminatedUnion {
   /// The members by their value of [propertyName], in the order of `oneOf`.
   final Map<String, APISchemaObject> variants;
 
-  /// Null if [schema] is not such a union: it has no `discriminator`, or a
-  /// member is not a plain object.
-  ///
-  /// Throws if a member has no value of the property, or two have the same.
-  /// [name] is only used in that error.
+  /// Keep the ordinary map model for a parent with additional properties.
+  /// Its storage and JSON codec would otherwise disappear in a Freezed union.
   static DiscriminatedUnion? of(String name, APISchemaObject schema) {
     final members = schema.oneOf;
     final discriminator = schema.discriminator;
-    final propertyName = discriminator?.propertyName;
-    if (discriminator == null ||
-        propertyName == null ||
-        members.isEmpty ||
-        schema.anyOf.isNotEmpty ||
-        schema.allOf.isNotEmpty ||
-        schema.properties.isNotEmpty ||
-        !members.every(_isPlainObject)) {
+    if (discriminator == null || members.isEmpty || _hasExtras(schema)) {
       return null;
+    }
+    final propertyName = discriminator.propertyName;
+    if (propertyName == null || propertyName.isEmpty) {
+      throw UnsupportedError('$name: missing discriminator propertyName.');
+    }
+    if (members.length < 2) {
+      throw UnsupportedError(
+        '$name: a Freezed union needs at least two oneOf members.',
+      );
+    }
+    if (schema.anyOf.isNotEmpty ||
+        schema.allOf.isNotEmpty ||
+        schema.properties.keys.any((key) => key != propertyName) ||
+        schema.required.any((key) => key != propertyName)) {
+      throw UnsupportedError(
+        '$name: oneOf cannot be combined with shared fields, anyOf or allOf.',
+      );
+    }
+
+    // Resolve only exact component names and local references. An arbitrary
+    // URI with the same last segment may refer to a different schema.
+    final mappings = <String, List<String>>{};
+    for (final MapEntry(:key, :value) in discriminator.mapping.entries) {
+      const prefix = '#/components/schemas/';
+      final target = value.startsWith(prefix)
+          ? value.substring(prefix.length)
+          : value;
+      (mappings[target] ??= []).add(key);
     }
     final variants = <String, APISchemaObject>{};
     for (final (index, member) in members.indexed) {
-      final value =
-          _constValue(member, propertyName) ??
-          _mappedValue(discriminator, member);
-      if (value == null) {
+      final context =
+          '$name: oneOf member $index, discriminator `$propertyName`';
+      if (!_isPlainObject(member)) {
         throw UnsupportedError(
-          '$name: oneOf member $index has no value for the discriminator '
-          '`$propertyName`. An inline member needs a string `enum` with a '
-          'single value for it.',
+          '$context requires a plain object without composition or additional properties.',
         );
       }
-      if (variants.containsKey(value)) {
-        throw UnsupportedError(
-          '$name: several oneOf members have the value `$value` for the '
-          'discriminator `$propertyName`.',
-        );
+      final component = member.referenceURI?.pathSegments.lastOrNull;
+      final tags = mappings.remove(component) ?? [];
+      final field = member.properties[propertyName];
+      final fixed = field?.constValue ?? field?.enumerated?.singleOrNull;
+      if (tags.isEmpty) {
+        if (fixed is String) {
+          tags.add(fixed);
+        } else if (component != null) {
+          tags.add(component);
+        } else {
+          throw UnsupportedError(
+            '$context requires a string const or single-value enum.',
+          );
+        }
       }
-      variants[value] = member;
+      tags.sort();
+      for (final tag in tags) {
+        _checkTag(context, tag, field);
+        _checkTag(context, tag, schema.properties[propertyName]);
+        if (variants.containsKey(tag)) {
+          throw UnsupportedError('$context duplicates value `$tag`.');
+        }
+        variants[tag] = member;
+      }
+    }
+    if (mappings.isNotEmpty) {
+      throw UnsupportedError(
+        '$name: discriminator mapping targets outside oneOf: ${mappings.keys.join(', ')}.',
+      );
     }
     return DiscriminatedUnion._(propertyName, variants);
   }
+
+  static bool _hasExtras(APISchemaObject schema) =>
+      schema.additionalPropertySchema != null ||
+      schema.additionalPropertyPolicy ==
+          APISchemaAdditionalPropertyPolicy.freeForm;
 
   static bool _isPlainObject(APISchemaObject schema) =>
       schema.types.length <= 1 &&
@@ -74,35 +114,16 @@ final class DiscriminatedUnion {
       schema.allOf.isEmpty &&
       schema.anyOf.isEmpty &&
       schema.oneOf.isEmpty &&
-      schema.additionalPropertySchema == null &&
-      schema.additionalPropertyPolicy !=
-          APISchemaAdditionalPropertyPolicy.freeForm;
+      !_hasExtras(schema);
 
-  static String? _constValue(APISchemaObject member, String propertyName) {
-    final values = member.properties[propertyName]?.enumerated;
-    if (values != null && values.length == 1) {
-      final Object? value = values.single;
-      return value is String ? value : null;
+  static void _checkTag(String context, String tag, APISchemaObject? field) {
+    if (field == null) {
+      return;
     }
-    return null;
-  }
-
-  /// The discriminator value of a `$ref` [member]: its key in `mapping`, or
-  /// the name of the referenced schema.
-  static String? _mappedValue(
-    APIDiscriminator discriminator,
-    APISchemaObject member,
-  ) {
-    final segments = member.referenceURI?.pathSegments;
-    if (segments == null || segments.isEmpty) {
-      return null;
+    if ((field.types.isNotEmpty && !field.types.contains(APIType.string)) ||
+        (field.constValue != null && field.constValue != tag) ||
+        field.enumerated?.contains(tag) == false) {
+      throw UnsupportedError('$context cannot have the string value `$tag`.');
     }
-    final name = segments.last;
-    for (final MapEntry(:key, :value) in discriminator.mapping.entries) {
-      if (value == name || value.endsWith('/$name')) {
-        return key;
-      }
-    }
-    return name;
   }
 }

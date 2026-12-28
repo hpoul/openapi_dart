@@ -115,7 +115,7 @@ sealed class PetReservedError
   String toString() => toJson().toString();
 }
 
-/// Members without an `enum` for the discriminator: the value is the key in `mapping`, or else the schema name.
+/// Both cat and kitten map to AnimalCat. Dog uses the schema name.
 @Freezed(unionKey: 'animalType')
 sealed class Animal with _$Animal implements OpenApiContent {
   const Animal._();
@@ -123,7 +123,12 @@ sealed class Animal with _$Animal implements OpenApiContent {
   @FreezedUnionValue('cat')
   const factory Animal.cat({
     @JsonKey(name: 'lives', includeIfNull: false) @Default(9) int lives,
-  }) = AnimalCat;
+  }) = AnimalCat2;
+
+  @FreezedUnionValue('kitten')
+  const factory Animal.kitten({
+    @JsonKey(name: 'lives', includeIfNull: false) @Default(9) int lives,
+  }) = AnimalKitten;
 
   @FreezedUnionValue('Dog')
   const factory Animal.dog({
@@ -137,17 +142,36 @@ sealed class Animal with _$Animal implements OpenApiContent {
   String toString() => toJson().toString();
 }
 
+@JsonEnum(alwaysCreate: true)
+enum AnimalCatAnimalType {
+  @JsonValue('cat')
+  cat,
+  @JsonValue('kitten')
+  kitten,
+}
+
+extension AnimalCatAnimalTypeExt on AnimalCatAnimalType {
+  static AnimalCatAnimalType fromName(String name) {
+    return $enumDecode(_$AnimalCatAnimalTypeEnumMap, name);
+  }
+
+  String get jsonValue =>
+      _$AnimalCatAnimalTypeEnumMap[this] ??
+      (() => throw StateError('Invalid enum.'))();
+}
+
 @freezed
-sealed class Cat with _$Cat implements OpenApiContent {
-  const Cat._();
+sealed class AnimalCat with _$AnimalCat implements OpenApiContent {
+  const AnimalCat._();
 
-  const factory Cat({
+  const factory AnimalCat({
     @JsonKey(name: 'animalType', includeIfNull: false)
-    required String animalType,
+    required AnimalCatAnimalType animalType,
     @JsonKey(name: 'lives', includeIfNull: false) @Default(9) int lives,
-  }) = _Cat;
+  }) = _AnimalCat;
 
-  factory Cat.fromJson(Map<String, dynamic> jsonMap) => _$CatFromJson(jsonMap);
+  factory AnimalCat.fromJson(Map<String, dynamic> jsonMap) =>
+      _$AnimalCatFromJson(jsonMap);
 
   @override
   String toString() => toJson().toString();
@@ -167,6 +191,33 @@ sealed class Dog with _$Dog implements OpenApiContent {
 
   @override
   String toString() => toJson().toString();
+}
+
+@JsonSerializable()
+@ApiUuidJsonConverter()
+class OpenAnimal implements OpenApiContent {
+  OpenAnimal();
+
+  factory OpenAnimal.fromJson(Map<String, dynamic> jsonMap) =>
+      _$OpenAnimalFromJson(jsonMap)
+        .._additionalProperties.addEntries(
+          jsonMap.entries.where((e) => !const <String>{}.contains(e.key)),
+        );
+
+  final Map<String, Object?> _additionalProperties = <String, Object?>{};
+
+  Map<String, dynamic> toJson() =>
+      Map.from(_additionalProperties)..addAll(_$OpenAnimalToJson(this));
+
+  @override
+  String toString() => toJson().toString();
+
+  Map<String, Object?> get additionalProperties => _additionalProperties;
+
+  void operator []=(String key, Object? value) =>
+      _additionalProperties[key] = value;
+
+  Object? operator [](String key) => _additionalProperties[key];
 }
 
 class UpdatePetResponse204 extends UpdatePetResponse {

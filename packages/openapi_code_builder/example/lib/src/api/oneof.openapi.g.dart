@@ -6,6 +6,11 @@ part of 'oneof.openapi.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+OpenAnimal _$OpenAnimalFromJson(Map<String, dynamic> json) => OpenAnimal();
+
+Map<String, dynamic> _$OpenAnimalToJson(OpenAnimal instance) =>
+    <String, dynamic>{};
+
 _Pet _$PetFromJson(Map<String, dynamic> json) => _Pet(
   id: const ApiUuidJsonConverter().fromJson(json['id'] as String),
   name: json['name'] as String,
@@ -68,15 +73,21 @@ const _$PetReservedErrorCodeEnumMap = {
   PetReservedErrorCode.petReserved: 'pet-reserved',
 };
 
-AnimalCat _$AnimalCatFromJson(Map<String, dynamic> json) => AnimalCat(
+AnimalCat2 _$AnimalCat2FromJson(Map<String, dynamic> json) => AnimalCat2(
   lives: (json['lives'] as num?)?.toInt() ?? 9,
   $type: json['animalType'] as String?,
 );
 
-Map<String, dynamic> _$AnimalCatToJson(AnimalCat instance) => <String, dynamic>{
-  'lives': instance.lives,
-  'animalType': instance.$type,
-};
+Map<String, dynamic> _$AnimalCat2ToJson(AnimalCat2 instance) =>
+    <String, dynamic>{'lives': instance.lives, 'animalType': instance.$type};
+
+AnimalKitten _$AnimalKittenFromJson(Map<String, dynamic> json) => AnimalKitten(
+  lives: (json['lives'] as num?)?.toInt() ?? 9,
+  $type: json['animalType'] as String?,
+);
+
+Map<String, dynamic> _$AnimalKittenToJson(AnimalKitten instance) =>
+    <String, dynamic>{'lives': instance.lives, 'animalType': instance.$type};
 
 AnimalDog _$AnimalDogFromJson(Map<String, dynamic> json) => AnimalDog(
   name: json['name'] as String,
@@ -88,14 +99,20 @@ Map<String, dynamic> _$AnimalDogToJson(AnimalDog instance) => <String, dynamic>{
   'animalType': instance.$type,
 };
 
-_Cat _$CatFromJson(Map<String, dynamic> json) => _Cat(
-  animalType: json['animalType'] as String,
+_AnimalCat _$AnimalCatFromJson(Map<String, dynamic> json) => _AnimalCat(
+  animalType: $enumDecode(_$AnimalCatAnimalTypeEnumMap, json['animalType']),
   lives: (json['lives'] as num?)?.toInt() ?? 9,
 );
 
-Map<String, dynamic> _$CatToJson(_Cat instance) => <String, dynamic>{
-  'animalType': instance.animalType,
-  'lives': instance.lives,
+Map<String, dynamic> _$AnimalCatToJson(_AnimalCat instance) =>
+    <String, dynamic>{
+      'animalType': _$AnimalCatAnimalTypeEnumMap[instance.animalType]!,
+      'lives': instance.lives,
+    };
+
+const _$AnimalCatAnimalTypeEnumMap = {
+  AnimalCatAnimalType.cat: 'cat',
+  AnimalCatAnimalType.kitten: 'kitten',
 };
 
 _Dog _$DogFromJson(Map<String, dynamic> json) => _Dog(
