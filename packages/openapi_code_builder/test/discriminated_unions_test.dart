@@ -66,6 +66,45 @@ void main() {
     }
   });
 
+  test('inline variant helpers never replace component models', () {
+    const component = '''
+    PetCatDetails:
+      type: object
+      properties: {unrelated: {type: string}}
+''';
+    const pet = '''
+    Pet:
+      discriminator: {propertyName: kind}
+      oneOf:
+        - properties:
+            kind: {type: string, const: cat}
+            details:
+              type: object
+              properties: {lives: {type: integer}}
+        - properties: {kind: {type: string, const: dog}}
+''';
+    for (final schemas in [pet + component, component + pet]) {
+      final code = _generate(schemas);
+      expect(code, contains('PetCatDetails2? details'));
+      expect(code, contains('int? lives'));
+      expect(code, contains('String? unrelated'));
+    }
+  });
+
+  test('a required nullable member accepts an explicit null', () {
+    final code = _generate('''
+    Pet:
+      discriminator: {propertyName: kind}
+      oneOf:
+        - required: [kind, message]
+          properties:
+            kind: {type: string, const: cat}
+            message: {type: [string, 'null']}
+        - properties: {kind: {type: string, const: dog}}
+''');
+    expect(code, contains('required String? message'));
+  });
+
   test('aliases generate a factory per tag in stable order', () {
     String generate(String mapping) =>
         _generate('$_members$_union        mapping: {$mapping}\n');

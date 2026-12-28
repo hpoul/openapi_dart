@@ -22,6 +22,8 @@
   Generation reports conflicting tags, single-member unions and unsupported
   composition. Parents with additional property storage keep their map model.
   See [supported schemas and migration examples](README.md#discriminated-oneof-models).
+* A required nullable field now accepts explicit JSON null while still
+  requiring the key. Inline property types avoid names reserved by components.
 * A path item that is a `$ref` now generates its operations (before, it
   generated none).
 * Example `openapi31.openapi.yaml` with a json round-trip test.

@@ -59,7 +59,7 @@ components:
     NameInUseError:
       description: Another pet has the name already.
       type: object
-      required: [code, arguments]
+      required: [code, arguments, message]
       properties:
         code:
           type: string

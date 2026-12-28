@@ -35,12 +35,14 @@ Map<String, dynamic> _$PetReservationToJson(_PetReservation instance) =>
       'until': ?instance.until?.toIso8601String(),
     };
 
-_NameInUseError _$NameInUseErrorFromJson(Map<String, dynamic> json) =>
-    _NameInUseError(
-      code: $enumDecode(_$NameInUseErrorCodeEnumMap, json['code']),
-      message: json['message'] as String?,
-      arguments: Pet.fromJson(json['arguments'] as Map<String, dynamic>),
-    );
+_NameInUseError _$NameInUseErrorFromJson(Map<String, dynamic> json) {
+  $checkKeys(json, requiredKeys: const ['message']);
+  return _NameInUseError(
+    code: $enumDecode(_$NameInUseErrorCodeEnumMap, json['code']),
+    message: json['message'] as String?,
+    arguments: Pet.fromJson(json['arguments'] as Map<String, dynamic>),
+  );
+}
 
 Map<String, dynamic> _$NameInUseErrorToJson(_NameInUseError instance) =>
     <String, dynamic>{
@@ -127,11 +129,14 @@ Map<String, dynamic> _$DogToJson(_Dog instance) => <String, dynamic>{
 
 UpdatePetResponseBody409NameInUse _$UpdatePetResponseBody409NameInUseFromJson(
   Map<String, dynamic> json,
-) => UpdatePetResponseBody409NameInUse(
-  message: json['message'] as String?,
-  arguments: Pet.fromJson(json['arguments'] as Map<String, dynamic>),
-  $type: json['code'] as String?,
-);
+) {
+  $checkKeys(json, requiredKeys: const ['message']);
+  return UpdatePetResponseBody409NameInUse(
+    message: json['message'] as String?,
+    arguments: Pet.fromJson(json['arguments'] as Map<String, dynamic>),
+    $type: json['code'] as String?,
+  );
+}
 
 Map<String, dynamic> _$UpdatePetResponseBody409NameInUseToJson(
   UpdatePetResponseBody409NameInUse instance,

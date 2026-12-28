@@ -519,7 +519,7 @@ as DateTime?,
 /// @nodoc
 mixin _$NameInUseError {
 
-@JsonKey(name: 'code', includeIfNull: false) NameInUseErrorCode get code;@JsonKey(name: 'message') String? get message;@JsonKey(name: 'arguments', includeIfNull: false) Pet get arguments;
+@JsonKey(name: 'code', includeIfNull: false) NameInUseErrorCode get code;@JsonKey(name: 'message', required: true) String? get message;@JsonKey(name: 'arguments', includeIfNull: false) Pet get arguments;
 /// Create a copy of NameInUseError
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -548,7 +548,7 @@ abstract mixin class $NameInUseErrorCopyWith<$Res>  {
   factory $NameInUseErrorCopyWith(NameInUseError value, $Res Function(NameInUseError) _then) = _$NameInUseErrorCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'code', includeIfNull: false) NameInUseErrorCode code,@JsonKey(name: 'message') String? message,@JsonKey(name: 'arguments', includeIfNull: false) Pet arguments
+@JsonKey(name: 'code', includeIfNull: false) NameInUseErrorCode code,@JsonKey(name: 'message', required: true) String? message,@JsonKey(name: 'arguments', includeIfNull: false) Pet arguments
 });
 
 
@@ -661,7 +661,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'code', includeIfNull: false)  NameInUseErrorCode code, @JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'code', includeIfNull: false)  NameInUseErrorCode code, @JsonKey(name: 'message', required: true)  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NameInUseError() when $default != null:
 return $default(_that.code,_that.message,_that.arguments);case _:
@@ -682,7 +682,7 @@ return $default(_that.code,_that.message,_that.arguments);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'code', includeIfNull: false)  NameInUseErrorCode code, @JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'code', includeIfNull: false)  NameInUseErrorCode code, @JsonKey(name: 'message', required: true)  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)  $default,) {final _that = this;
 switch (_that) {
 case _NameInUseError():
 return $default(_that.code,_that.message,_that.arguments);}
@@ -699,7 +699,7 @@ return $default(_that.code,_that.message,_that.arguments);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'code', includeIfNull: false)  NameInUseErrorCode code, @JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'code', includeIfNull: false)  NameInUseErrorCode code, @JsonKey(name: 'message', required: true)  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  $default,) {final _that = this;
 switch (_that) {
 case _NameInUseError() when $default != null:
 return $default(_that.code,_that.message,_that.arguments);case _:
@@ -714,11 +714,11 @@ return $default(_that.code,_that.message,_that.arguments);case _:
 @JsonSerializable()
 
 class _NameInUseError extends NameInUseError {
-  const _NameInUseError({@JsonKey(name: 'code', includeIfNull: false) required this.code, @JsonKey(name: 'message') this.message, @JsonKey(name: 'arguments', includeIfNull: false) required this.arguments}): super._();
+  const _NameInUseError({@JsonKey(name: 'code', includeIfNull: false) required this.code, @JsonKey(name: 'message', required: true) required this.message, @JsonKey(name: 'arguments', includeIfNull: false) required this.arguments}): super._();
   factory _NameInUseError.fromJson(Map<String, dynamic> json) => _$NameInUseErrorFromJson(json);
 
 @override@JsonKey(name: 'code', includeIfNull: false) final  NameInUseErrorCode code;
-@override@JsonKey(name: 'message') final  String? message;
+@override@JsonKey(name: 'message', required: true) final  String? message;
 @override@JsonKey(name: 'arguments', includeIfNull: false) final  Pet arguments;
 
 /// Create a copy of NameInUseError
@@ -750,7 +750,7 @@ abstract mixin class _$NameInUseErrorCopyWith<$Res> implements $NameInUseErrorCo
   factory _$NameInUseErrorCopyWith(_NameInUseError value, $Res Function(_NameInUseError) _then) = __$NameInUseErrorCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'code', includeIfNull: false) NameInUseErrorCode code,@JsonKey(name: 'message') String? message,@JsonKey(name: 'arguments', includeIfNull: false) Pet arguments
+@JsonKey(name: 'code', includeIfNull: false) NameInUseErrorCode code,@JsonKey(name: 'message', required: true) String? message,@JsonKey(name: 'arguments', includeIfNull: false) Pet arguments
 });
 
 
@@ -1991,7 +1991,7 @@ UpdatePetResponseBody409 _$UpdatePetResponseBody409FromJson(
 /// @nodoc
 mixin _$UpdatePetResponseBody409 {
 
-@JsonKey(name: 'message') String? get message;@JsonKey(name: 'arguments', includeIfNull: false) OpenApiContent get arguments;
+@JsonKey(name: 'message', required: true)@JsonKey(name: 'message') String? get message;@JsonKey(name: 'arguments', includeIfNull: false) OpenApiContent get arguments;
 /// Create a copy of UpdatePetResponseBody409
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2020,7 +2020,7 @@ abstract mixin class $UpdatePetResponseBody409CopyWith<$Res>  {
   factory $UpdatePetResponseBody409CopyWith(UpdatePetResponseBody409 value, $Res Function(UpdatePetResponseBody409) _then) = _$UpdatePetResponseBody409CopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'message') String? message
+@JsonKey(name: 'message', required: true) String? message
 });
 
 
@@ -2125,7 +2125,7 @@ return petReserved(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  nameInUse,TResult Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  PetReservation arguments)?  petReserved,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function(@JsonKey(name: 'message', required: true)  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  nameInUse,TResult Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  PetReservation arguments)?  petReserved,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case UpdatePetResponseBody409NameInUse() when nameInUse != null:
 return nameInUse(_that.message,_that.arguments);case UpdatePetResponseBody409PetReserved() when petReserved != null:
@@ -2147,7 +2147,7 @@ return petReserved(_that.message,_that.arguments);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)  nameInUse,required TResult Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  PetReservation arguments)  petReserved,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function(@JsonKey(name: 'message', required: true)  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)  nameInUse,required TResult Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  PetReservation arguments)  petReserved,}) {final _that = this;
 switch (_that) {
 case UpdatePetResponseBody409NameInUse():
 return nameInUse(_that.message,_that.arguments);case UpdatePetResponseBody409PetReserved():
@@ -2165,7 +2165,7 @@ return petReserved(_that.message,_that.arguments);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  nameInUse,TResult? Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  PetReservation arguments)?  petReserved,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function(@JsonKey(name: 'message', required: true)  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  Pet arguments)?  nameInUse,TResult? Function(@JsonKey(name: 'message')  String? message, @JsonKey(name: 'arguments', includeIfNull: false)  PetReservation arguments)?  petReserved,}) {final _that = this;
 switch (_that) {
 case UpdatePetResponseBody409NameInUse() when nameInUse != null:
 return nameInUse(_that.message,_that.arguments);case UpdatePetResponseBody409PetReserved() when petReserved != null:
@@ -2181,10 +2181,10 @@ return petReserved(_that.message,_that.arguments);case _:
 @JsonSerializable()
 
 class UpdatePetResponseBody409NameInUse extends UpdatePetResponseBody409 {
-  const UpdatePetResponseBody409NameInUse({@JsonKey(name: 'message') this.message, @JsonKey(name: 'arguments', includeIfNull: false) required this.arguments, final  String? $type}): $type = $type ?? 'name-in-use',super._();
+  const UpdatePetResponseBody409NameInUse({@JsonKey(name: 'message', required: true) required this.message, @JsonKey(name: 'arguments', includeIfNull: false) required this.arguments, final  String? $type}): $type = $type ?? 'name-in-use',super._();
   factory UpdatePetResponseBody409NameInUse.fromJson(Map<String, dynamic> json) => _$UpdatePetResponseBody409NameInUseFromJson(json);
 
-@override@JsonKey(name: 'message') final  String? message;
+@override@JsonKey(name: 'message', required: true) final  String? message;
 @override@JsonKey(name: 'arguments', includeIfNull: false) final  Pet arguments;
 
 @JsonKey(name: 'code')
@@ -2220,7 +2220,7 @@ abstract mixin class $UpdatePetResponseBody409NameInUseCopyWith<$Res> implements
   factory $UpdatePetResponseBody409NameInUseCopyWith(UpdatePetResponseBody409NameInUse value, $Res Function(UpdatePetResponseBody409NameInUse) _then) = _$UpdatePetResponseBody409NameInUseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'message') String? message,@JsonKey(name: 'arguments', includeIfNull: false) Pet arguments
+@JsonKey(name: 'message', required: true) String? message,@JsonKey(name: 'arguments', includeIfNull: false) Pet arguments
 });
 
 

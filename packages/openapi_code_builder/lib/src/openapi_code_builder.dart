@@ -221,6 +221,9 @@ class OpenApiLibraryGenerator {
   final createdSchema = <APISchemaObject, Reference>{};
   final createdEnums = <String, Reference>{};
   final _unionNames = <String>{};
+  late final _componentNames =
+      api.components?.schemas.keys.map(_classNameForComponent).toSet() ??
+      <String>{};
   final securitySchemes = <String, Expression>{};
 
   final lb = LibraryBuilder();
@@ -1205,14 +1208,14 @@ class OpenApiLibraryGenerator {
       lb.body[index] = union.rebuild((cb) {
         cb.constructors.map((constructor) {
           final base = constructor.redirect?.symbol;
-          if (base == null || taken.add(base)) {
+          if (base == null) {
             return constructor;
           }
-          var suffix = 2;
-          while (!taken.add('$base$suffix')) {
-            suffix++;
-          }
-          return constructor.rebuild((c) => c.redirect = refer('$base$suffix'));
+          final target = _availableName(base, taken);
+          taken.add(target);
+          return target == base
+              ? constructor
+              : constructor.rebuild((c) => c.redirect = refer(target));
         });
       });
     }
@@ -1438,6 +1441,14 @@ class OpenApiLibraryGenerator {
     return componentName.pascalCase;
   }
 
+  static String _availableName(String base, Set<String> taken) {
+    var candidate = base;
+    for (var suffix = 2; taken.contains(candidate); suffix++) {
+      candidate = '$base$suffix';
+    }
+    return candidate;
+  }
+
   String? _componentNameFromReferenceUri(Uri? referenceUri) {
     if (referenceUri == null) {
       return null;
@@ -1538,7 +1549,8 @@ class OpenApiLibraryGenerator {
         final variantClassName = '$className${name.pascalCase}';
         final properties = {...member.properties}..remove(union.propertyName);
         final fields = _schemaFields(
-          variantClassName,
+          _componentNameFromReferenceUri(member.referenceURI) ??
+              variantClassName,
           properties,
           member.required,
         );
@@ -1612,20 +1624,31 @@ class OpenApiLibraryGenerator {
     (key, e) => MapEntry(
       key,
       Field((fb) {
-        final fieldType = _toDartType('$className${key.pascalCase}', e);
+        // Inline enums and objects share a namespace with all components.
+        // Pick a safe name before the schema cache can reuse a different type.
+        final helper = _availableName(
+          '$className${key.pascalCase}',
+          _componentNames,
+        );
+        final fieldType = _toDartType(helper, e);
         fb
           ..addDartDoc(e.description)
           ..annotations.add(
             jsonKey([], {
               'name': literalString(key),
               if (!(e.isNullable ?? false)) ...{'includeIfNull': literalFalse},
+              if (e.isNullable == true && required.contains(key)) ...{
+                'required': literalTrue,
+              },
             }),
           )
           ..annotations.addAll(override.contains(key) ? [_override] : [])
           ..name = key.camelCase
           ..modifier = FieldModifier.final$
           ..type = fieldType.asNullable(
-            !required.contains(key) && e.defaultValue == null,
+            required.contains(key)
+                ? e.isNullable == true
+                : e.defaultValue == null,
           );
         if (fieldType == _apiUuid ||
             (fieldType is TypeReference &&

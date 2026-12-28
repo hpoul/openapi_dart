@@ -66,7 +66,7 @@ sealed class NameInUseError with _$NameInUseError implements OpenApiContent {
   const factory NameInUseError({
     @JsonKey(name: 'code', includeIfNull: false)
     required NameInUseErrorCode code,
-    @JsonKey(name: 'message') String? message,
+    @JsonKey(name: 'message', required: true) required String? message,
     @JsonKey(name: 'arguments', includeIfNull: false) required Pet arguments,
   }) = _NameInUseError;
 
@@ -246,7 +246,7 @@ sealed class UpdatePetResponseBody409
   /// Another pet has the name already.
   @FreezedUnionValue('name-in-use')
   const factory UpdatePetResponseBody409.nameInUse({
-    @JsonKey(name: 'message') String? message,
+    @JsonKey(name: 'message', required: true) required String? message,
     @JsonKey(name: 'arguments', includeIfNull: false) required Pet arguments,
   }) = UpdatePetResponseBody409NameInUse;
 

@@ -27,6 +27,12 @@ void main() {
 
     final first = UpdatePetResponseBody409.fromJson(nameInUse);
     final second = UpdatePetResponseBody409.fromJson(reserved);
+    expect((first as UpdatePetResponseBody409NameInUse).message, isNull);
+    final missing = {...nameInUse}..remove('message');
+    expect(
+      () => UpdatePetResponseBody409.fromJson(missing),
+      throwsA(isA<MissingRequiredKeysException>()),
+    );
     expect(describe(first), 'Rex');
     expect(describe(second), 'Tim');
     expect(
