@@ -46,7 +46,7 @@ jobs:
         run: |
           dart pub get --enforce-lockfile
           dart format --output=none --set-exit-if-changed .
-          dart analyze --fatal-warnings
+          dart analyze --fatal-infos
 
       - name: openapi_code_builder
         working-directory: packages/openapi_code_builder
@@ -54,7 +54,7 @@ jobs:
           dart pub get --enforce-lockfile
           # test/golden/expected holds generated code, compared verbatim.
           dart format --output=none --set-exit-if-changed lib bin test/*.dart
-          dart analyze --fatal-warnings
+          dart analyze --fatal-infos
           dart test
 
       - name: Example is up to date with the generator
@@ -66,5 +66,5 @@ jobs:
           # its generated files).
           git add --intent-to-add .
           git diff --exit-code -- .
-          dart analyze --fatal-warnings
+          dart analyze --fatal-infos
           dart test

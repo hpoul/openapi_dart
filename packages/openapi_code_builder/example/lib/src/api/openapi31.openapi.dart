@@ -416,7 +416,7 @@ class OpenApi31ApiRouter extends OpenApiServerRouterBase {
       return await impl.invoke(
         request,
         (OpenApi31Api impl) async =>
-            impl.echoLabel(await request.readJsonBodyDynamic()),
+            impl.echoLabel((await request.readJsonBodyDynamic() as Object)),
       );
     }, security: []);
   }

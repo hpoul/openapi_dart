@@ -2117,7 +2117,7 @@ class OpenApiLibraryGenerator {
     required Expression expression,
   }) {
     if (schema.isNullable != true || schema.types.length > 1) {
-      // Several json types are kept as decoded, null included.
+      // Multi-type schemas handle nullability in the cast below.
       return _parseJsonNonNull(parentName, schema, expression);
     }
     if (expression is Reference) {
@@ -2132,7 +2132,13 @@ class OpenApiLibraryGenerator {
     return Method(
       (mb) => mb
         ..lambda = true
-        ..requiredParameters.add(Parameter((pb) => pb..name = 'v'))
+        ..requiredParameters.add(
+          Parameter(
+            (pb) => pb
+              ..name = 'v'
+              ..type = refer('Object?'),
+          ),
+        )
         ..body = _parseJson(
           parentName: parentName,
           schema: schema,
@@ -2146,9 +2152,12 @@ class OpenApiLibraryGenerator {
     APISchemaObject schema,
     Expression expression,
   ) {
-    // Several json types (OpenAPI 3.1): kept as the decoded json value.
+    // A non-nullable OpenAPI 3.1 type array requires Object even when the
+    // decoder returns dynamic. Nullable arrays already accept any JSON value.
     if (schema.types.length > 1) {
-      return expression;
+      return schema.isNullable == true
+          ? expression
+          : expression.asA(refer('Object'));
     }
     return switch (schema.type ?? APIType.object) {
       APIType.number => expression.asA(refer('num')),
@@ -2497,6 +2506,8 @@ class OpenApiCodeBuilderUtils {
             // }
             // return obj.value;
           }
+          // Preserve json.encode's dynamic toJson protocol for non-YAML values.
+          // ignore: avoid_dynamic_calls
           return obj.toJson();
         },
       );
