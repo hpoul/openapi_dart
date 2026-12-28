@@ -221,7 +221,7 @@ class OpenApiLibraryGenerator {
   final createdSchema = <APISchemaObject, Reference>{};
   final createdEnums = <String, Reference>{};
   final _unionNames = <String>{};
-  late final _componentNames =
+  late final _reservedSchemaNames =
       api.components?.schemas.keys.map(_classNameForComponent).toSet() ??
       <String>{};
   final securitySchemes = <String, Expression>{};
@@ -1494,6 +1494,7 @@ class OpenApiLibraryGenerator {
     }
     final reference = refer(componentName);
     createdSchema[schemaObject] = reference;
+    _reservedSchemaNames.add(componentName);
 
     _logger.finer(
       'Creating schema class. for ${schemaObject.referenceURI} / $key',
@@ -1624,11 +1625,11 @@ class OpenApiLibraryGenerator {
     (key, e) => MapEntry(
       key,
       Field((fb) {
-        // Inline enums and objects share a namespace with all components.
-        // Pick a safe name before the schema cache can reuse a different type.
+        // Avoid components and earlier inline types. The schema cache still
+        // reuses the original reference for repeated visits to the same object.
         final helper = _availableName(
           '$className${key.pascalCase}',
-          _componentNames,
+          _reservedSchemaNames,
         );
         final fieldType = _toDartType(helper, e);
         fb

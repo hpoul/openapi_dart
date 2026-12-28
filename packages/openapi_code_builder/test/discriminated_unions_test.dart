@@ -91,6 +91,39 @@ void main() {
     }
   });
 
+  test('inline helpers avoid names already allocated to siblings', () {
+    const details = '''
+            details:
+              type: object
+              properties: {lives: {type: integer}}
+''';
+    const details2 = '''
+            details2:
+              type: object
+              properties: {color: {type: string}}
+''';
+    for (final fields in [details + details2, details2 + details]) {
+      final code = _generate('''
+    PetCatDetails:
+      type: object
+      properties: {unrelated: {type: string}}
+    Pet:
+      discriminator: {propertyName: kind}
+      oneOf:
+        - properties:
+            kind: {type: string, const: cat}
+$fields
+        - properties: {kind: {type: string, const: dog}}
+''');
+      expect(code, contains('int? lives'));
+      expect(code, contains('String? color'));
+      final types = RegExp(
+        r'(PetCatDetails\d+)\? details2?\b',
+      ).allMatches(code).map((match) => match[1]).toSet();
+      expect(types, hasLength(2));
+    }
+  });
+
   test('a required nullable member accepts an explicit null', () {
     final code = _generate('''
     Pet:
